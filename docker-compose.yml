@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: laravel_app_n
+    restart: unless-stopped
+    working_dir: /var/www/app
+    volumes:
+      - ./app:/var/www/app
+    networks:
+      - app-n-network
+
+
+  web:
+    image: nginx:stable-alpine
+    container_name: laravel_web_n
+    restart: unless-stopped
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "28000:80"
+    networks:
+      - app-n-network
+
+  db:
+    image: mysql:8.0
+    container_name: laravel_db_n
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: laravel
+      MYSQL_USER: laravel
+      MYSQL_PASSWORD: secret
+    ports:
+      - "23306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - app-n-network
+    
+
+volumes:
+  db_data:
+
+networks:
+    app-n-network:
+       driver: bridge
